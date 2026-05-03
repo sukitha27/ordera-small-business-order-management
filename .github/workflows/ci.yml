@@ -39,6 +39,6 @@ jobs:
         env:
           # Vite needs these at build time — use dummy values for CI
           # Real values are set in Cloudflare Pages environment variables
-          VITE_SUPABASE_URL: https://lrognkynleqmexxgznga.supabase.co
-          VITE_SUPABASE_ANON_KEY: sb_publishable_j31EfycgN_GPXz3BPKqXBw_eUu1cMzm
-          VITE_TURNSTILE_SITE_KEY: 0x4AAAAAADDvaOr6bIzw_9S0
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_TURNSTILE_SITE_KEY: ${{ secrets.VITE_TURNSTILE_SITE_KEY }}
