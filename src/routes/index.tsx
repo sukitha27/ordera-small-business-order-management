@@ -11,6 +11,7 @@ import {
   TrendingUp,
   MessageCircle,
   ChevronRight,
+  BookOpen,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
@@ -39,8 +40,6 @@ function CourierLogo({ src, alt }: { src: string; alt: string }) {
       <img
         src={src}
         alt={alt}
-        // Mobile: full color, full opacity (no hover on touch)
-        // Desktop (md+): greyscale dimmed, full color on hover
         className="h-12 w-auto max-w-[160px] object-contain transition-all duration-300
           opacity-80
           md:grayscale md:opacity-60 md:hover:grayscale-0 md:hover:opacity-100"
@@ -129,10 +128,11 @@ function LandingPage() {
       <header className="border-b border-border/60 backdrop-blur sticky top-0 z-30 bg-background/80">
         <div className="container mx-auto flex items-center justify-between px-4 md:px-6 py-3">
           <Link to="/" className="flex-shrink-0">
-            <img src="/ordera-logo.svg" alt="Ordera" className="h-7 md:h-8 w-auto light-only" />
-            <img src="/logo-lockup-inverse.svg" alt="Ordera" className="h-7 md:h-8 w-auto dark-only" />
+            <img src="/ordera-logo.svg" alt="Ordera" className="h-9 md:h-10 w-auto light-only" />
+            <img src="/logo-lockup-inverse.svg" alt="Ordera" className="h-9 md:h-10 w-auto dark-only" />
           </Link>
 
+          {/* Desktop nav */}
           <nav className="hidden lg:flex items-center gap-8">
             <a href="#features" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
               {t("features")}
@@ -140,8 +140,16 @@ function LandingPage() {
             <a href="#pricing" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
               {t("pricing")}
             </a>
+            <Link
+              to="/guide"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <BookOpen className="h-3.5 w-3.5" />
+              Guide
+            </Link>
           </nav>
 
+          {/* Desktop right controls */}
           <div className="hidden lg:flex items-center gap-3">
             <div className="flex items-center rounded-lg border border-border bg-card overflow-hidden">
               <button
@@ -170,6 +178,7 @@ function LandingPage() {
             </Link>
           </div>
 
+          {/* Mobile right controls */}
           <div className="flex lg:hidden items-center gap-2">
             <LandingThemeToggle />
             <Link to="/signup">
@@ -193,6 +202,7 @@ function LandingPage() {
           </div>
         </div>
 
+        {/* Mobile menu */}
         {isMobileMenuOpen && (
           <motion.div
             initial={{ opacity: 0, y: -10 }}
@@ -216,6 +226,14 @@ function LandingPage() {
                 >
                   {t("pricing")}
                 </a>
+                <Link
+                  to="/guide"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-muted transition-colors inline-flex items-center gap-2"
+                >
+                  <BookOpen className="h-4 w-4 text-muted-foreground" />
+                  Guide
+                </Link>
               </nav>
 
               <div className="h-px bg-border" />
@@ -281,12 +299,13 @@ function LandingPage() {
                   <ArrowRight className="h-4 w-4" />
                 </Button>
               </Link>
-              <a
-                href="#features"
+              <Link
+                to="/guide"
                 className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
               >
+                <BookOpen className="h-4 w-4" />
                 See how it works
-              </a>
+              </Link>
             </div>
           </motion.div>
 
@@ -356,7 +375,7 @@ function LandingPage() {
               </div>
             </div>
 
-            {/* Honest floating badge — no fake stats */}
+            {/* Floating badge */}
             <div className="absolute -bottom-4 -right-4 bg-card border border-border rounded-xl px-4 py-3 shadow-lg">
               <div className="flex items-center gap-2">
                 <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
@@ -379,13 +398,11 @@ function LandingPage() {
             Works with all major SL couriers
           </span>
         </div>
-
         <Marquee pauseOnHover className="[--duration:40s]">
           {COURIER_LOGOS.map((logo) => (
             <CourierLogo key={logo.alt} {...logo} />
           ))}
         </Marquee>
-
         <div className="text-center mt-4">
           <span className="text-xs text-muted-foreground/40">
             Manual dispatch — courier APIs coming soon
@@ -446,6 +463,16 @@ function LandingPage() {
               <p className="text-sm text-muted-foreground">{step.description}</p>
             </motion.div>
           ))}
+        </div>
+
+        {/* Guide CTA inside how it works */}
+        <div className="text-center mt-10">
+          <Link to="/guide">
+            <Button variant="outline" className="gap-2">
+              <BookOpen className="h-4 w-4" />
+              View full getting started guide
+            </Button>
+          </Link>
         </div>
       </section>
 
@@ -532,6 +559,7 @@ function LandingPage() {
               <ul className="space-y-2 text-sm text-muted-foreground">
                 <li><a href="#features" className="hover:text-foreground transition-colors">Features</a></li>
                 <li><a href="#pricing" className="hover:text-foreground transition-colors">Pricing</a></li>
+                <li><Link to="/guide" className="hover:text-foreground transition-colors">Getting Started Guide</Link></li>
                 <li><Link to="/login" className="hover:text-foreground transition-colors">Sign in</Link></li>
                 <li><Link to="/signup" className="hover:text-foreground transition-colors">Sign up free</Link></li>
               </ul>
