@@ -1,3 +1,4 @@
+import type { ErrorComponentProps } from "@tanstack/react-router";
 import { Outlet, Link, createRootRouteWithContext, HeadContent, Scripts } from "@tanstack/react-router";
 import type { QueryClient } from "@tanstack/react-query";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -37,7 +38,7 @@ function NotFoundComponent() {
  * (retry / go home / refresh) and exposes the error message in collapsed
  * form so they can paste it to support if it keeps happening.
  */
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({ error, reset }: ErrorComponentProps) {
   // Best-effort log so we can see errors in browser devtools / future
   // analytics integrations. Production users won't see this in the console
   // unless they open devtools, which is fine.
@@ -77,7 +78,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
           <div className="flex flex-col sm:flex-row gap-2">
             <button
               onClick={() => {
-                reset();
+                reset?.();
               }}
               className="flex-1 inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
             >
