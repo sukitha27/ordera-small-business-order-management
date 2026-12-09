@@ -39,6 +39,7 @@ function NotFoundComponent() {
  * form so they can paste it to support if it keeps happening.
  */
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
+  const errorMessage = error instanceof Error ? error.message : typeof error === "string" ? error : "";
   // Best-effort log so we can see errors in browser devtools / future
   // analytics integrations. Production users won't see this in the console
   // unless they open devtools, which is fine.
@@ -64,13 +65,13 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
             </p>
           </div>
 
-          {error?.message && (
+          {errorMessage && (
             <details className="text-left">
               <summary className="text-xs text-muted-foreground cursor-pointer hover:text-foreground transition-colors">
                 Error details
               </summary>
               <pre className="mt-2 rounded-md bg-muted p-3 text-xs text-destructive whitespace-pre-wrap wrap-break-word max-h-32 overflow-auto">
-                {error.message}
+                {errorMessage}
               </pre>
             </details>
           )}
