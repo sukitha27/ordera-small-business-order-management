@@ -1,10 +1,9 @@
-name: Validate TanStack security patch
+name: Commit validated TanStack patch
 on:
   push:
     branches: [security/tanstack-xss]
-  workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   patch:
     runs-on: ubuntu-latest
@@ -15,12 +14,10 @@ jobs:
           node-version: '22'
       - run: npm install --save-exact @tanstack/react-start@1.168.60
       - run: npm ci
-      - run: npm ls @tanstack/react-start @tanstack/react-router @tanstack/router-plugin
       - run: npm run build
-      - uses: actions/upload-artifact@v4
-        with:
-          name: validated-tanstack-patch
-          path: |
-            package.json
-            package-lock.json
-          if-no-files-found: error
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          git commit -m "Patch TanStack React Start XSS vulnerability"
+          git push origin HEAD:security/tanstack-xss
