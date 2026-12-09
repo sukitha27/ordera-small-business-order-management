@@ -1,3 +1,4 @@
+import { MerchantConnectAdmin } from "@/components/app/MerchantConnectAdmin";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -9,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { formatLKR } from "@/lib/i18n";
 import {
+  MessageCircle,
   Trash2,
   ShieldCheck,
   Search,
@@ -61,7 +63,7 @@ interface BusinessUsageRow {
   last_order_at: string | null;
 }
 
-type Tab = "overview" | "tenants" | "subscriptions" | "system";
+type Tab = "connect" | "overview" | "tenants" | "subscriptions" | "system";
 
 const PLAN_COLORS: Record<string, string> = {
   free: "bg-muted text-muted-foreground",
@@ -810,6 +812,7 @@ function AdminPage() {
     { id: "tenants", label: "Tenants", icon: Users },
     { id: "subscriptions", label: "Subscriptions", icon: CreditCard },
     { id: "system", label: "System", icon: Activity },
+    { id: "connect", label: "Merchant Connect", icon: MessageCircle },
   ];
 
   return (
@@ -826,7 +829,7 @@ function AdminPage() {
       />
 
       {/* Tab bar */}
-      <div className="flex gap-1 mb-6 border-b border-border">
+      <div className="flex gap-1 mb-6 border-b border-border overflow-x-auto">
         {TABS.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
@@ -847,6 +850,7 @@ function AdminPage() {
       {tab === "tenants" && <TenantsTab />}
       {tab === "subscriptions" && <SubscriptionsTab />}
       {tab === "system" && <SystemTab />}
+      {tab === "connect" && <MerchantConnectAdmin merchants={rows.filter(r => !r.is_suspended && !r.deletion_scheduled_at && !adminIds.has(r.user_id))} />}
     </div>
   );
 }
