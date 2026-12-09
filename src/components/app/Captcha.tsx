@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const SCRIPT_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 const SCRIPT_ID = "cf-turnstile-script";
@@ -6,6 +6,7 @@ const SCRIPT_ID = "cf-turnstile-script";
 declare global {
   interface Window {
     turnstile?: {
+      ready: (callback: () => void) => void;
       render: (
         container: HTMLElement,
         options: {
@@ -50,66 +51,67 @@ interface Props {
  */
 export function Captcha({ siteKey, onVerify, onExpire, onError, theme = "auto" }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const widgetIdRef = useRef<string | null>(null);
-
+  const callbacks = useRef({ onVerify, onExpire, onError });
+  callbacks.current = { onVerify, onExpire, onError };
+  const [attempt, setAttempt] = useState(0);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   useEffect(() => {
     let cancelled = false;
-
-    // Load the Turnstile script once. Subsequent mounts find it already there.
-    const ensureScriptLoaded = (): Promise<void> => {
-      return new Promise((resolve, reject) => {
-        if (window.turnstile) {
-          resolve();
-          return;
+    let widgetId: string | undefined;
+    let initializing = false;
+    setStatus("loading");
+    callbacks.current.onExpire?.();
+    const fail = () => {
+      if (cancelled) return;
+      setStatus("error");
+      callbacks.current.onError?.();
+    };
+    const initialize = () => {
+      if (cancelled || initializing || !window.turnstile || !containerRef.current) return;
+      initializing = true;
+      window.turnstile.ready(() => {
+        if (cancelled || !containerRef.current || !window.turnstile) return;
+        try {
+          widgetId = window.turnstile.render(containerRef.current, {
+            sitekey: siteKey.trim(),
+            theme,
+            appearance: "always",
+            callback: token => { if (!cancelled) { setStatus("ready"); callbacks.current.onVerify(token); } },
+            "error-callback": () => fail(),
+            "expired-callback": () => { if (!cancelled) { callbacks.current.onExpire?.(); setStatus("loading"); if (widgetId) window.turnstile?.reset(widgetId); } },
+          });
+        } catch (error) {
+          console.error("Turnstile initialization failed", error);
+          fail();
         }
-        const existing = document.getElementById(SCRIPT_ID) as HTMLScriptElement | null;
-        if (existing) {
-          existing.addEventListener("load", () => resolve());
-          existing.addEventListener("error", () => reject(new Error("Turnstile script load failed")));
-          return;
-        }
-        const script = document.createElement("script");
-        script.id = SCRIPT_ID;
-        script.src = SCRIPT_SRC;
-        script.async = true;
-        script.defer = true;
-        script.onload = () => resolve();
-        script.onerror = () => reject(new Error("Turnstile script load failed"));
-        document.head.appendChild(script);
       });
     };
-
-    ensureScriptLoaded()
-      .then(() => {
-        if (cancelled || !containerRef.current || !window.turnstile) return;
-
-        // Clear any previous widget rendered in this container
-        containerRef.current.innerHTML = "";
-
-        widgetIdRef.current = window.turnstile.render(containerRef.current, {
-          sitekey: siteKey,
-          callback: (token: string) => onVerify(token),
-          "expired-callback": () => onExpire?.(),
-          "error-callback": () => onError?.(),
-          theme,
-        });
-      })
-      .catch(() => {
-        onError?.();
-      });
-
+    let script = document.getElementById(SCRIPT_ID) as HTMLScriptElement | null;
+    if (!script && !window.turnstile) {
+      script = document.createElement("script");
+      script.id = SCRIPT_ID;
+      script.src = SCRIPT_SRC;
+      script.async = true;
+      document.head.appendChild(script);
+    }
+    const scriptError = () => { script?.remove(); fail(); };
+    script?.addEventListener("error", scriptError);
+    initialize();
+    const poll = window.setInterval(initialize, 200);
+    const timeout = window.setTimeout(() => { if (!widgetId) fail(); }, 15000);
     return () => {
       cancelled = true;
-      if (window.turnstile && widgetIdRef.current) {
-        try {
-          window.turnstile.remove(widgetIdRef.current);
-        } catch {
-          // ignore — widget might already be gone
-        }
-      }
+      window.clearInterval(poll);
+      window.clearTimeout(timeout);
+      script?.removeEventListener("error", scriptError);
+      if (widgetId) window.turnstile?.remove(widgetId);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [siteKey]);
-
-  return <div ref={containerRef} className="cf-turnstile" />;
+  }, [siteKey, theme, attempt]);
+  return <div className="space-y-2">
+    <div ref={containerRef} className="cf-turnstile" />
+    {status !== "ready" && <div role="status" className="text-xs text-muted-foreground">
+      {status === "error" ? "Security verification could not complete. Check your connection and try again." : "Waiting for security verification…"}
+      <button type="button" className="ml-2 underline" onClick={() => { callbacks.current.onExpire?.(); setAttempt(n => n + 1); }}>Retry verification</button>
+    </div>}
+  </div>;
 }
