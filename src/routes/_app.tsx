@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { BusinessLogo } from "@/components/app/BusinessLogo";
 import { ThemeToggle } from "@/components/app/ThemeToggle";
 import { cn } from "@/lib/utils";
+import { MerchantInbox } from "@/components/app/MerchantInbox";
 import { DeletionBanner } from "@/components/app/DeletionBanner";
 
 export const Route = createFileRoute("/_app")({
@@ -227,6 +228,7 @@ const nav = (isAdmin && !business) ? adminOnlyNav : merchantNav;
             )}
           </div>
         </header>
+        {business && !isAdmin && <MerchantInbox key={user.id + ":" + business.id} businessId={business.id} userId={user.id} />}
         <main className="flex-1 overflow-y-auto">
           <DeletionBanner />
           <Outlet />
