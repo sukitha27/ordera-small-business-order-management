@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, dev]
+    branches: [main, dev, feature/ordera-track]
   pull_request:
     branches: [main]
 
@@ -30,7 +30,7 @@ jobs:
       # 4. TypeScript type check
       # Catches type errors before they reach production
       - name: Type check
-        run: npx tsc --noEmit
+        run: npm run build && npx tsc --noEmit
 
       # 5. Build
       # Verifies the app actually builds successfully
