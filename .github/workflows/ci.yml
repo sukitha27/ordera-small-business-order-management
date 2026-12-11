@@ -20,19 +20,14 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
 
       # 3. Install dependencies
       - name: Install dependencies
         run: npm ci
 
-      # 4. TypeScript type check
-      # Catches type errors before they reach production
-      - name: Type check
-        run: npx tsc --noEmit
-
-      # 5. Build
+      # 4. Build and generate TanStack route types
       # Verifies the app actually builds successfully
       - name: Build
         run: npm run build
@@ -42,3 +37,7 @@ jobs:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
           VITE_TURNSTILE_SITE_KEY: ${{ secrets.VITE_TURNSTILE_SITE_KEY }}
+
+      # 5. Validate TypeScript after route generation
+      - name: Type check
+        run: npx tsc --noEmit
