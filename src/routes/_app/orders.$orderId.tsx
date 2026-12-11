@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { OrderForm } from "@/components/app/OrderForm";
 import { OrderTimeline } from "@/components/app/OrderTimeline";
 import { Button } from "@/components/ui/button";
+import { TrackingPanel } from "@/components/app/TrackingPanel";
 import { InquiryActions } from "@/components/app/InquiryActions";
 
 export const Route = createFileRoute("/_app/orders/$orderId")({
@@ -129,6 +130,7 @@ function EditOrderPage() {
         </div>
       </div>
 
+      {!data.order.is_inquiry && <TrackingPanel orderId={orderId} reference={data.order.order_number} phone={data.order.customer_phone} />}
       {tab === "edit" ? (
         <OrderForm
           existing={{

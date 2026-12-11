@@ -1,0 +1,17 @@
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Link2, Copy, ExternalLink, MessageCircle } from "lucide-react";
+import { toast } from "sonner";
+export function TrackingPanel({orderId, reference, phone}: {orderId:string;reference:string;phone:string|null}) {
+ const qc=useQueryClient(); const key=["tracking-link",orderId];
+ const q=useQuery({queryKey:key,queryFn:async()=>{const {data,error}=await supabase.from("order_tracking_links").select("*").eq("order_id",orderId).maybeSingle();if(error)throw error;return data;}});
+ const m=useMutation({mutationFn:async(p:{enabled?:boolean;token?:string;show_items?:boolean;show_payment?:boolean;show_contact?:boolean})=>{const {error}=await supabase.from("order_tracking_links").upsert({order_id:orderId,...p});if(error)throw error;},onSuccess:()=>qc.invalidateQueries({queryKey:key}),onError:()=>toast.error("Could not update tracking link")});
+ const link=q.data; const url=link&&typeof window!=="undefined"?window.location.origin+"/track/"+link.token:"";
+ const share=()=>{let n=(phone||"").replace(/\D/g,"");if(n.startsWith("0"))n="94"+n.slice(1);window.open("https://wa.me/"+n+"?text="+encodeURIComponent("Track your order "+reference+": "+url),"_blank","noopener,noreferrer");};
+ return <section className="container mx-auto max-w-5xl px-6 lg:px-10 pb-4"><div className="rounded-xl border bg-card p-5 space-y-4"><div className="flex items-center gap-3"><Link2 className="size-5 text-primary"/><div className="flex-1"><h2 className="font-semibold">Customer tracking</h2><p className="text-xs text-muted-foreground">Share a secure order status page with your customer.</p></div>{link&&<span className="text-xs font-medium">{link.enabled?"Active":"Disabled"}</span>}</div>
+ {q.isPending?<p>Loading…</p>:q.isError?<Button onClick={()=>q.refetch()}>Retry</Button>:!link?<Button disabled={m.isPending} onClick={()=>m.mutate({enabled:true})}>Create tracking link</Button>:<>
+ {link.enabled&&<><input aria-label="Tracking link" readOnly value={url} className="w-full rounded-md border bg-muted p-2 text-sm"/><div className="flex flex-wrap gap-2"><Button variant="outline" size="sm" onClick={()=>navigator.clipboard.writeText(url).then(()=>toast.success("Link copied"),()=>toast.error("Copy failed"))}><Copy className="size-4"/> Copy</Button><Button variant="outline" size="sm" onClick={share}><MessageCircle className="size-4"/> WhatsApp</Button><Button variant="outline" size="sm" onClick={()=>window.open(url,"_blank","noopener,noreferrer")}><ExternalLink className="size-4"/> Preview</Button></div></>}
+ <div className="grid gap-2 sm:grid-cols-2">{(["show_items","show_payment","show_contact"] as const).map(k=><label key={k} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={link[k]} disabled={m.isPending} onChange={e=>m.mutate({[k]:e.target.checked})}/>{({show_items:"Show products",show_payment:"Show payment",show_contact:"Show merchant WhatsApp"})[k]}</label>)}</div>
+ <div className="flex flex-wrap gap-2"><Button variant="outline" size="sm" disabled={m.isPending} onClick={()=>m.mutate({enabled:!link.enabled})}>{link.enabled?"Disable link":"Enable link"}</Button><Button variant="outline" size="sm" disabled={m.isPending} onClick={()=>{if(window.confirm("Replace this link? The old link will stop working."))m.mutate({token:crypto.randomUUID()});}}>Regenerate link</Button></div></>}</div></section>;
+}

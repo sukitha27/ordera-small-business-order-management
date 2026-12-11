@@ -14,6 +14,12 @@ export type Database = {
   }
   public: {
     Tables: {
+      order_tracking_links: {
+        Row: { order_id: string; token: string; enabled: boolean; show_items: boolean; show_payment: boolean; show_contact: boolean; created_at: string }
+        Insert: { order_id: string; token?: string; enabled?: boolean; show_items?: boolean; show_payment?: boolean; show_contact?: boolean; created_at?: string }
+        Update: { token?: string; enabled?: boolean; show_items?: boolean; show_payment?: boolean; show_contact?: boolean }
+        Relationships: []
+      }
       businesses: {
         Row: {
           about_text: string | null
@@ -552,6 +558,7 @@ export type Database = {
       }
     }
     Functions: {
+      track_order: { Args: { p_token: string }; Returns: Json }
       adjust_product_stock: {
         Args: { _delta: number; _product_id: string }
         Returns: undefined
