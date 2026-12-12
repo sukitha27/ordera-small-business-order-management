@@ -22,25 +22,35 @@ function LoginPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaAttempt, setCaptchaAttempt] = useState(0);
+  const resetCaptcha = () => { setCaptchaToken(null); setCaptchaAttempt(n => n + 1); };
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (TURNSTILE_SITE_KEY && !captchaToken) {
       return toast.error(t("completeCaptcha"));
     }
+    if (loading) return;
     setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-      options: { captchaToken: captchaToken ?? undefined },
-    });
-    setLoading(false);
-    if (error) {
-      setCaptchaToken(null);
-      return toast.error(error.message);
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+        options: { captchaToken: captchaToken ?? undefined },
+      });
+      if (error) {
+        resetCaptcha();
+        toast.error(error.message);
+        return;
+      }
+      toast.success(t("welcome"));
+      navigate({ to: "/dashboard" });
+    } catch {
+      resetCaptcha();
+      toast.error("Unable to sign in. Please try again.");
+    } finally {
+      setLoading(false);
     }
-    toast.success(t("welcome"));
-    navigate({ to: "/dashboard" });
   };
 
   return (
@@ -154,9 +164,10 @@ function LoginPage() {
 
           {TURNSTILE_SITE_KEY && (
             <Captcha
+              key={captchaAttempt}
               siteKey={TURNSTILE_SITE_KEY}
               onVerify={setCaptchaToken}
-              onExpire={() => setCaptchaToken(null)}
+              onExpire={resetCaptcha}
               onError={() => setCaptchaToken(null)}
             />
           )}
