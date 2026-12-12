@@ -305,7 +305,7 @@ if (lowStockCount > 0) {
         }
       />
 
-      {business?.id && <SmartActionCenter businessId={business.id} />}
+      {business?.id && <SmartActionCenter businessId={business.id} businessName={business.business_name} />}
 
       {/* ── Stats ── */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">

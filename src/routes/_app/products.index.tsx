@@ -40,6 +40,7 @@ import { PageHeader } from "@/components/app/PageHeader";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_app/products/")({
+  validateSearch: (raw: Record<string, unknown>) => ({ create: raw.create === true || raw.create === "true" ? true : undefined }),
   component: ProductsPage,
 });
 
@@ -62,7 +63,8 @@ const empty: ProductForm = { name: "", sku: "", description: "", price: 0, stock
 function ProductsPage() {
   const { t, business } = useAuth();
   const qc = useQueryClient();
-  const [open, setOpen] = useState(false);
+  const { create } = Route.useSearch();
+  const [open, setOpen] = useState(!!create);
   const [form, setForm] = useState<ProductForm>(empty);
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
