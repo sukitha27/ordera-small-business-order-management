@@ -19,7 +19,7 @@ export function SmartActionCenter({businessId}:{businessId:string}) {
  const v=q.data;
  const tasks=v?[
  {key:"slips",n:v.slips,title:"Verify payment slips",desc:"Review submitted bank transfers",icon:FileText,priority:"Review",to:"/orders",search:{paymentFilter:"pending_verification",statusFilter:"all"}},
- {key:"inquiries",n:v.inquiries,title:"Respond to inquiries",desc:"Turn customer requests into orders",icon:Inbox,priority:"Review",to:"/inquiries",search:{view:"pending"}},
+ {key:"inquiries",n:v.inquiries,title:"Respond to inquiries",desc:"Turn customer requests into orders",icon:Inbox,priority:"Review",to:"/inquiries",search:{view:"pending" as const}},
  {key:"unpaid",n:v.unpaid,title:"Reconcile delivered orders",desc:"Confirm outstanding payments",icon:Wallet,priority:"Review",to:"/orders",search:{statusFilter:"delivered",paymentFilter:"unpaid"}},
  {key:"packed",n:v.packed,title:"Dispatch packed orders",desc:"Prepare handover to your courier",icon:Truck,priority:"Fulfilment",to:"/orders",search:{statusFilter:"packed",paymentFilter:"all"}},
  {key:"pending",n:v.pending,title:"Confirm new orders",desc:"Review orders before packing",icon:ShoppingBag,priority:"Fulfilment",to:"/orders",search:{statusFilter:"pending",paymentFilter:"all"}},
