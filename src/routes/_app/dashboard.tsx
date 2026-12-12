@@ -27,6 +27,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { formatLKR } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
+import { SmartActionCenter } from "@/components/app/SmartActionCenter";
 import { PageHeader } from "@/components/app/PageHeader";
 import { StatusBadge } from "@/components/app/StatusBadge";
 import {
@@ -304,67 +305,7 @@ if (lowStockCount > 0) {
         }
       />
 
-      {/* ── Action needed ── */}
-      {actionCards.length > 0 && (
-        <div className="mb-6">
-          <div className="text-xs uppercase tracking-wider text-muted-foreground mb-2">
-            {t("actionNeeded")}
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {actionCards.map((c) => {
-              const isBlue = c.tone === "blue";
-              return (
-                <Link
-                  key={c.key}
-                  to={c.to}
-                  search={c.search}
-                  className={`group rounded-xl border p-4 flex items-center gap-4 transition-colors ${
-                    isBlue
-                      ? "border-blue-500/40 bg-blue-500/5 hover:border-blue-500/70 hover:bg-blue-500/10"
-                      : "border-amber-500/40 bg-amber-500/5 hover:border-amber-500/70 hover:bg-amber-500/10"
-                  }`}
-                >
-                  <div
-                    className={`h-11 w-11 rounded-lg flex items-center justify-center shrink-0 ${
-                      isBlue ? "bg-blue-500/15" : "bg-amber-500/15"
-                    }`}
-                  >
-                    <c.icon
-                      className={`h-5 w-5 ${
-                        isBlue
-                          ? "text-blue-700 dark:text-blue-400"
-                          : "text-amber-700 dark:text-amber-400"
-                      }`}
-                    />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="font-semibold text-sm flex items-baseline gap-2">
-                      <span
-                        className={`text-2xl font-bold tabular-nums ${
-                          isBlue
-                            ? "text-blue-700 dark:text-blue-400"
-                            : "text-amber-700 dark:text-amber-400"
-                        }`}
-                      >
-                        {c.count}
-                      </span>
-                      <span>{c.title}</span>
-                    </div>
-                    <div className="text-xs text-muted-foreground mt-0.5">{c.meta}</div>
-                  </div>
-                  <ChevronRight
-                    className={`h-5 w-5 shrink-0 transition-colors text-muted-foreground ${
-                      isBlue
-                        ? "group-hover:text-blue-700 dark:group-hover:text-blue-400"
-                        : "group-hover:text-amber-700 dark:group-hover:text-amber-400"
-                    }`}
-                  />
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      )}
+      {business?.id && <SmartActionCenter businessId={business.id} />}
 
       {/* ── Stats ── */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
