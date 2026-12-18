@@ -1,3 +1,5 @@
+import { DemoWaybills } from "./DemoWaybills";
+import type { Sample } from "./simulator";
 import { useState } from "react";
 import { FlaskConical, ArrowRight, RotateCcw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -63,6 +65,8 @@ function Simulation({ si }: { si: boolean }) {
         failed: "Delivery failed",
         returned: "Returned",
       };
+  const [preview, show] = useState<Sample[]>([]);
+  const booked = rows.filter((o) => o.waybill);
   const pending = rows.filter((o) => !o.waybill);
   function book() {
     const updated = dispatch(rows, ids);
@@ -105,6 +109,12 @@ function Simulation({ si }: { si: boolean }) {
               {si ? "නැවත අරඹන්න" : "Reset test"}
             </Button>
           </div>
+          {preview.length > 0 && <DemoWaybills orders={preview} si={si} close={() => show([])} />}
+          {booked.length > 1 && (
+            <Button className="mb-3" onClick={() => show(booked)}>
+              {si ? "සියලු වේබිල්" : "Bulk waybills"} ({booked.length})
+            </Button>
+          )}
           {pending.length > 0 && (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-muted p-3">
               <label className="flex items-center gap-2 text-sm">
@@ -124,11 +134,13 @@ function Simulation({ si }: { si: boolean }) {
           <p role="status" className="mt-3 text-sm font-medium">
             {result}
           </p>
-          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-            {si
-              ? "TEST003 හි COD අගය අඩුයි. එය යවා දෝෂය නිවැරදි කර නැවත උත්සාහ කරන්න."
-              : "TEST003 has a low COD amount. Include it to practice correcting a rejected booking."}
-          </p>
+          {pending.some((o) => o.id === "TEST003" && o.amount < 100) && (
+            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+              {si
+                ? "TEST003 හි COD අගය අඩුයි. එය යවා දෝෂය නිවැරදි කර නැවත උත්සාහ කරන්න."
+                : "TEST003 has a low COD amount. Include it to practice correcting a rejected booking."}
+            </p>
+          )}
           <div className="divide-y">
             {rows.map((o) => {
               const stage = o.events.at(-1);
@@ -188,6 +200,9 @@ function Simulation({ si }: { si: boolean }) {
                           DEMO · {o.waybill}
                         </span>
                         <strong aria-live="polite">{labels[stage]}</strong>
+                        <Button variant="outline" size="sm" onClick={() => show([o])}>
+                          {si ? "වේබිල බලන්න" : "View waybill"}
+                        </Button>
                       </div>
                       <p className="text-xs leading-relaxed text-muted-foreground">
                         {o.events.map((s) => labels[s]).join(" → ")}
