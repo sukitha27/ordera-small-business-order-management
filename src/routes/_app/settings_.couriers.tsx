@@ -1,3 +1,4 @@
+import { CourierLab } from "@/components/couriers/CourierLab";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowUpRight, Check, ChevronRight, Truck } from "lucide-react";
 import { toast } from "sonner";
@@ -123,6 +124,8 @@ function CourierHub({ businessId }: { businessId: string }) {
           )}
         </div>
       </section>
+
+      <CourierLab />
 
       <section className="mt-8">
         <h2 className="text-lg font-semibold">{copy.partners}</h2>

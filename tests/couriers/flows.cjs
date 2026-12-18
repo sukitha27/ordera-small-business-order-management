@@ -118,7 +118,7 @@ const { start, state, here } = require("./browser.cjs");
       state.lang = lang;
       state.stage = "key_saved";
       await hub();
-      await p.getByRole("heading", { name: "Koombiyo" }).waitFor();
+      await p.getByRole("heading", { name: "Koombiyo", exact: true }).waitFor();
       for (const width of [320, 360, 375, 390, 600, 640, 720, 1024, 1280]) {
         await p.setViewportSize({ width, height: 800 });
         await p.waitForTimeout(50);

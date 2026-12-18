@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "build": "node build.cjs",
-    "test": "node permissions.mjs && node flows.cjs",
+    "test": "node permissions.mjs && node flows.cjs && node simulation.cjs",
     "review": "node browser.cjs"
   },
   "devDependencies": {
