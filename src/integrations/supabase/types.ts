@@ -14,6 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      courier_preferences: {
+        Row: { business_id: string; default_courier: string | null }
+        Insert: { business_id: string; default_courier?: string | null }
+        Update: { business_id?: string; default_courier?: string | null }
+        Relationships: [{
+          foreignKeyName: "courier_preferences_business_id_fkey"
+          columns: ["business_id"]
+          isOneToOne: true
+          referencedRelation: "businesses"
+          referencedColumns: ["id"]
+        }]
+      }
+      courier_setups: {
+        Row: { business_id: string; provider: string; stage: string }
+        Insert: { business_id: string; provider: string; stage: string }
+        Update: { business_id?: string; provider?: string; stage?: string }
+        Relationships: [{
+          foreignKeyName: "courier_setups_business_id_fkey"
+          columns: ["business_id"]
+          isOneToOne: false
+          referencedRelation: "businesses"
+          referencedColumns: ["id"]
+        }]
+      }
       order_tracking_links: {
         Row: { order_id: string; token: string; enabled: boolean; show_items: boolean; show_payment: boolean; show_contact: boolean; created_at: string }
         Insert: { order_id: string; token?: string; enabled?: boolean; show_items?: boolean; show_payment?: boolean; show_contact?: boolean; created_at?: string }

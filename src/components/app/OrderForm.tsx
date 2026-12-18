@@ -25,6 +25,7 @@ import { PageHeader } from "@/components/app/PageHeader";
 import { toast } from "sonner";
 import { buildOrderMessage, buildWhatsAppLink, whatsappButtonLabel } from "@/lib/whatsapp";
 import { SlipUploadPanel } from "@/components/app/SlipUploadPanel";
+import { useDefaultCourier } from "@/components/couriers/useCourierSettings";
 
 interface Item {
   id?: string;
@@ -95,6 +96,8 @@ export function OrderForm({
   const qc = useQueryClient();
   const [order, setOrder] = useState<OrderState>(emptyOrder);
   const [items, setItems] = useState<Item[]>([]);
+  const { data: defaultCourier } = useDefaultCourier(existing ? undefined : business?.id);
+  const courierChosen = useRef(false);
 
   // Phone autocomplete state
   const [phoneQuery, setPhoneQuery] = useState("");
@@ -132,6 +135,18 @@ export function OrderForm({
       setOrder({ ...emptyOrder, order_number: `ORD-${Date.now().toString().slice(-6)}` });
     }
   }, [existing]);
+
+  // Load independently of the form. A late preference must never replace a manual
+  // selection (including None), a waybill already being entered, or an existing order.
+  useEffect(() => {
+    if (existing || courierChosen.current || defaultCourier === undefined) return;
+    courierChosen.current = true;
+    if (defaultCourier) {
+      setOrder((o) =>
+        o.courier || o.waybill_number ? o : { ...o, courier: defaultCourier },
+      );
+    }
+  }, [existing, defaultCourier]);
 
   // Close suggestions when clicking outside the phone area
   useEffect(() => {
@@ -702,14 +717,18 @@ export function OrderForm({
           <div className="rounded-xl border border-border bg-card p-6 space-y-4">
             <h2 className="font-semibold">Delivery</h2>
             <div className="space-y-2">
-              <Label>{t("courier")}</Label>
+              <Label htmlFor="order-courier">{t("courier")}</Label>
               <Select
                 value={order.courier || "none"}
-                onValueChange={(v) =>
-                  setOrder({ ...order, courier: v === "none" ? "" : v })
-                }
+                onOpenChange={(open) => {
+                  if (open) courierChosen.current = true;
+                }}
+                onValueChange={(v) => {
+                  courierChosen.current = true;
+                  setOrder({ ...order, courier: v === "none" ? "" : v });
+                }}
               >
-                <SelectTrigger>
+                <SelectTrigger id="order-courier">
                   <SelectValue placeholder="—" />
                 </SelectTrigger>
                 <SelectContent>

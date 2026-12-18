@@ -40,7 +40,9 @@ import { PageHeader } from "@/components/app/PageHeader";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_app/products/")({
-  validateSearch: (raw: Record<string, unknown>) => ({ create: raw.create === true || raw.create === "true" ? true : undefined }),
+  validateSearch: (raw: Record<string, unknown>): { create?: boolean } => ({
+    create: raw.create === true || raw.create === "true" ? true : undefined,
+  }),
   component: ProductsPage,
 });
 

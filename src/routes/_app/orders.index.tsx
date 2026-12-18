@@ -4,7 +4,8 @@ import { Plus, Search, Truck, FileText, Package2, X, Printer, MessageCircle, Dow
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { formatLKR, ORDER_STATUSES, PAYMENT_STATUSES } from "@/lib/i18n";
+import { isCourier, type Courier } from "@/lib/couriers";
+import { COURIERS, formatLKR, ORDER_STATUSES, PAYMENT_STATUSES } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -24,10 +25,14 @@ import { ExportOrdersDialog } from "@/components/app/ExportOrdersDialog";
 interface OrdersSearch {
   paymentFilter?: string;
   statusFilter?: string;
+  courierFilter?: Courier;
 }
 
 export const Route = createFileRoute("/_app/orders/")({
   validateSearch: (raw: Record<string, unknown>): OrdersSearch => ({
+    courierFilter: typeof raw.courierFilter === "string" && isCourier(raw.courierFilter)
+      ? raw.courierFilter
+      : undefined,
     paymentFilter: typeof raw.paymentFilter === "string" ? raw.paymentFilter : undefined,
     statusFilter: typeof raw.statusFilter === "string" ? raw.statusFilter : undefined,
   }),
@@ -46,6 +51,11 @@ function OrdersPage() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [exportOpen, setExportOpen] = useState(false);
 
+  useEffect(() => {
+    setSelected(new Set());
+    setExportOpen(false);
+  }, [business?.id, searchParams.courierFilter]);
+
   // Sync local state if URL params change after mount (e.g. clicking dashboard badge)
   useEffect(() => {
     if (searchParams.paymentFilter && searchParams.paymentFilter !== paymentFilter) {
@@ -60,15 +70,18 @@ function OrdersPage() {
   // Inquiries from the public form live in their own dedicated /inquiries
   // page. Filter them out here so the main Orders list shows confirmed
   // orders only — keeps the mental model clean.
-  const { data: orders = [], isLoading } = useQuery({
-    queryKey: ["orders", business?.id],
+  const { data: orders = [], isLoading, isError, refetch } = useQuery({
+    queryKey: ["orders", business?.id, searchParams.courierFilter],
     enabled: !!business?.id,
     queryFn: async () => {
-      const { data } = await supabase
+      let query = supabase
         .from("orders")
         .select("*")
-        .eq("is_inquiry", false)
-        .order("created_at", { ascending: false });
+        .eq("business_id", business!.id)
+        .eq("is_inquiry", false);
+      if (searchParams.courierFilter) query = query.eq("courier", searchParams.courierFilter);
+      const { data, error } = await query.order("created_at", { ascending: false });
+      if (error) throw error;
       return data ?? [];
     },
   });
@@ -223,8 +236,8 @@ function OrdersPage() {
           </Link>
         }
       />
-      <div className="flex flex-col sm:flex-row gap-3 mb-6">
-        <div className="relative flex-1">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 mb-6">
+        <div className="relative flex-1 sm:min-w-40">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder={t("search")}
@@ -233,6 +246,24 @@ function OrdersPage() {
             className="pl-9"
           />
         </div>
+        <Select
+          value={searchParams.courierFilter ?? "all"}
+          onValueChange={(value) => {
+            navigate({
+              to: "/orders",
+              search: { statusFilter, paymentFilter, courierFilter: isCourier(value) ? value : undefined },
+              replace: true,
+            });
+          }}
+        >
+          <SelectTrigger aria-label={t("courier")} className="w-full sm:w-44">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">{t("allCouriers")}</SelectItem>
+            {COURIERS.map((name) => <SelectItem key={name} value={name}>{name}</SelectItem>)}
+          </SelectContent>
+        </Select>
         <Select value={statusFilter} onValueChange={setStatusFilter}>
           <SelectTrigger className="w-full sm:w-44">
             <SelectValue />
@@ -322,6 +353,17 @@ function OrdersPage() {
         )}
         {isLoading ? (
           <div className="p-12 text-center text-muted-foreground">Loading...</div>
+        ) : isError ? (
+          <div role="alert" className="p-8 text-center">
+            <Button variant="outline" onClick={() => refetch()}>{t("retryOrders")}</Button>
+          </div>
+        ) : filtered.length === 0 && searchParams.courierFilter ? (
+          <div className="p-8 text-center">
+            <p className="mb-3 text-sm text-muted-foreground">{t("noCourierOrders")}</p>
+            <Link to="/orders" search={{ statusFilter, paymentFilter }} className="text-sm underline">
+              {t("allCouriers")}
+            </Link>
+          </div>
         ) : filtered.length === 0 ? (
           <div className="p-12 text-center">
             <p className="text-muted-foreground mb-4">{t("noOrders")}</p>

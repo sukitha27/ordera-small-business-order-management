@@ -58,5 +58,5 @@ return data as unknown as LimitCheck;
   }
 
   // Under limit — show the normal order form
-  return <OrderForm onDone={() => navigate({ to: "/orders" })} />;
+  return <OrderForm key={business?.id} onDone={() => navigate({ to: "/orders" })} />;
 }

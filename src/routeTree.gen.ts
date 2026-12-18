@@ -9,60 +9,41 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as TermsRouteImport } from './routes/terms'
-import { Route as SignupRouteImport } from './routes/signup'
-import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as PrivacyRouteImport } from './routes/privacy'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as GuideRouteImport } from './routes/guide'
-import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
-import { Route as AppRouteImport } from './routes/_app'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as OrderSlugRouteImport } from './routes/order.$slug'
-import { Route as AppSettingsRouteImport } from './routes/_app/settings'
-import { Route as AppReportsRouteImport } from './routes/_app/reports'
-import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
-import { Route as AppCustomersRouteImport } from './routes/_app/customers'
+import { Route as AppRouteImport } from './routes/_app'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as GuideRouteImport } from './routes/guide'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SignupRouteImport } from './routes/signup'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AppAdminRouteImport } from './routes/_app/admin'
-import { Route as AppProductsIndexRouteImport } from './routes/_app/products.index'
-import { Route as AppOrdersIndexRouteImport } from './routes/_app/orders.index'
-import { Route as AppInquiriesIndexRouteImport } from './routes/_app/inquiries.index'
-import { Route as AppProductsProductIdRouteImport } from './routes/_app/products.$productId'
-import { Route as AppOrdersPrintBatchRouteImport } from './routes/_app/orders.print-batch'
-import { Route as AppOrdersNewRouteImport } from './routes/_app/orders.new'
-import { Route as AppOrdersOrderIdRouteImport } from './routes/_app/orders.$orderId'
+import { Route as AppCustomersRouteImport } from './routes/_app/customers'
+import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
+import { Route as AppReportsRouteImport } from './routes/_app/reports'
+import { Route as AppSettingsRouteImport } from './routes/_app/settings'
+import { Route as OrderSlugRouteImport } from './routes/order.$slug'
+import { Route as TrackTokenRouteImport } from './routes/track.$token'
 import { Route as AppCustomersCustomerIdRouteImport } from './routes/_app/customers.$customerId'
-import { Route as AppOrdersOrderIdWaybillRouteImport } from './routes/_app/orders.$orderId.waybill'
+import { Route as AppInquiriesIndexRouteImport } from './routes/_app/inquiries.index'
+import { Route as AppOrdersIndexRouteImport } from './routes/_app/orders.index'
+import { Route as AppOrdersOrderIdRouteImport } from './routes/_app/orders.$orderId'
+import { Route as AppOrdersNewRouteImport } from './routes/_app/orders.new'
+import { Route as AppOrdersPrintBatchRouteImport } from './routes/_app/orders.print-batch'
+import { Route as AppProductsIndexRouteImport } from './routes/_app/products.index'
+import { Route as AppProductsProductIdRouteImport } from './routes/_app/products.$productId'
+import { Route as AppSettingsCouriersRouteImport } from './routes/_app/settings_.couriers'
 import { Route as AppOrdersOrderIdInvoiceRouteImport } from './routes/_app/orders.$orderId.invoice'
+import { Route as AppOrdersOrderIdWaybillRouteImport } from './routes/_app/orders.$orderId.waybill'
 
-const TermsRoute = TermsRouteImport.update({
-  id: '/terms',
-  path: '/terms',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SignupRoute = SignupRouteImport.update({
-  id: '/signup',
-  path: '/signup',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ResetPasswordRoute = ResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PrivacyRoute = PrivacyRouteImport.update({
-  id: '/privacy',
-  path: '/privacy',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GuideRoute = GuideRouteImport.update({
-  id: '/guide',
-  path: '/guide',
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
@@ -70,33 +51,39 @@ const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   path: '/forgot-password',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppRoute = AppRouteImport.update({
-  id: '/_app',
+const GuideRoute = GuideRouteImport.update({
+  id: '/guide',
+  path: '/guide',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
-const OrderSlugRoute = OrderSlugRouteImport.update({
-  id: '/order/$slug',
-  path: '/order/$slug',
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppSettingsRoute = AppSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => AppRoute,
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AppReportsRoute = AppReportsRouteImport.update({
-  id: '/reports',
-  path: '/reports',
-  getParentRoute: () => AppRoute,
+const SignupRoute = SignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AppDashboardRoute = AppDashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppAdminRoute = AppAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => AppRoute,
 } as any)
 const AppCustomersRoute = AppCustomersRouteImport.update({
@@ -104,14 +91,39 @@ const AppCustomersRoute = AppCustomersRouteImport.update({
   path: '/customers',
   getParentRoute: () => AppRoute,
 } as any)
-const AppAdminRoute = AppAdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
+const AppDashboardRoute = AppDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => AppRoute,
 } as any)
-const AppProductsIndexRoute = AppProductsIndexRouteImport.update({
-  id: '/products/',
-  path: '/products/',
+const AppReportsRoute = AppReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsRoute = AppSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AppRoute,
+} as any)
+const OrderSlugRoute = OrderSlugRouteImport.update({
+  id: '/order/$slug',
+  path: '/order/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TrackTokenRoute = TrackTokenRouteImport.update({
+  id: '/track/$token',
+  path: '/track/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppCustomersCustomerIdRoute = AppCustomersCustomerIdRouteImport.update({
+  id: '/$customerId',
+  path: '/$customerId',
+  getParentRoute: () => AppCustomersRoute,
+} as any)
+const AppInquiriesIndexRoute = AppInquiriesIndexRouteImport.update({
+  id: '/inquiries/',
+  path: '/inquiries/',
   getParentRoute: () => AppRoute,
 } as any)
 const AppOrdersIndexRoute = AppOrdersIndexRouteImport.update({
@@ -119,19 +131,9 @@ const AppOrdersIndexRoute = AppOrdersIndexRouteImport.update({
   path: '/orders/',
   getParentRoute: () => AppRoute,
 } as any)
-const AppInquiriesIndexRoute = AppInquiriesIndexRouteImport.update({
-  id: '/inquiries/',
-  path: '/inquiries/',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppProductsProductIdRoute = AppProductsProductIdRouteImport.update({
-  id: '/products/$productId',
-  path: '/products/$productId',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppOrdersPrintBatchRoute = AppOrdersPrintBatchRouteImport.update({
-  id: '/orders/print-batch',
-  path: '/orders/print-batch',
+const AppOrdersOrderIdRoute = AppOrdersOrderIdRouteImport.update({
+  id: '/orders/$orderId',
+  path: '/orders/$orderId',
   getParentRoute: () => AppRoute,
 } as any)
 const AppOrdersNewRoute = AppOrdersNewRouteImport.update({
@@ -139,24 +141,34 @@ const AppOrdersNewRoute = AppOrdersNewRouteImport.update({
   path: '/orders/new',
   getParentRoute: () => AppRoute,
 } as any)
-const AppOrdersOrderIdRoute = AppOrdersOrderIdRouteImport.update({
-  id: '/orders/$orderId',
-  path: '/orders/$orderId',
+const AppOrdersPrintBatchRoute = AppOrdersPrintBatchRouteImport.update({
+  id: '/orders/print-batch',
+  path: '/orders/print-batch',
   getParentRoute: () => AppRoute,
 } as any)
-const AppCustomersCustomerIdRoute = AppCustomersCustomerIdRouteImport.update({
-  id: '/$customerId',
-  path: '/$customerId',
-  getParentRoute: () => AppCustomersRoute,
+const AppProductsIndexRoute = AppProductsIndexRouteImport.update({
+  id: '/products/',
+  path: '/products/',
+  getParentRoute: () => AppRoute,
 } as any)
-const AppOrdersOrderIdWaybillRoute = AppOrdersOrderIdWaybillRouteImport.update({
-  id: '/waybill',
-  path: '/waybill',
-  getParentRoute: () => AppOrdersOrderIdRoute,
+const AppProductsProductIdRoute = AppProductsProductIdRouteImport.update({
+  id: '/products/$productId',
+  path: '/products/$productId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsCouriersRoute = AppSettingsCouriersRouteImport.update({
+  id: '/settings_/couriers',
+  path: '/settings/couriers',
+  getParentRoute: () => AppRoute,
 } as any)
 const AppOrdersOrderIdInvoiceRoute = AppOrdersOrderIdInvoiceRouteImport.update({
   id: '/invoice',
   path: '/invoice',
+  getParentRoute: () => AppOrdersOrderIdRoute,
+} as any)
+const AppOrdersOrderIdWaybillRoute = AppOrdersOrderIdWaybillRouteImport.update({
+  id: '/waybill',
+  path: '/waybill',
   getParentRoute: () => AppOrdersOrderIdRoute,
 } as any)
 
@@ -175,11 +187,13 @@ export interface FileRoutesByFullPath {
   '/reports': typeof AppReportsRoute
   '/settings': typeof AppSettingsRoute
   '/order/$slug': typeof OrderSlugRoute
+  '/track/$token': typeof TrackTokenRoute
   '/customers/$customerId': typeof AppCustomersCustomerIdRoute
   '/orders/$orderId': typeof AppOrdersOrderIdRouteWithChildren
   '/orders/new': typeof AppOrdersNewRoute
   '/orders/print-batch': typeof AppOrdersPrintBatchRoute
   '/products/$productId': typeof AppProductsProductIdRoute
+  '/settings/couriers': typeof AppSettingsCouriersRoute
   '/inquiries/': typeof AppInquiriesIndexRoute
   '/orders/': typeof AppOrdersIndexRoute
   '/products/': typeof AppProductsIndexRoute
@@ -201,11 +215,13 @@ export interface FileRoutesByTo {
   '/reports': typeof AppReportsRoute
   '/settings': typeof AppSettingsRoute
   '/order/$slug': typeof OrderSlugRoute
+  '/track/$token': typeof TrackTokenRoute
   '/customers/$customerId': typeof AppCustomersCustomerIdRoute
   '/orders/$orderId': typeof AppOrdersOrderIdRouteWithChildren
   '/orders/new': typeof AppOrdersNewRoute
   '/orders/print-batch': typeof AppOrdersPrintBatchRoute
   '/products/$productId': typeof AppProductsProductIdRoute
+  '/settings/couriers': typeof AppSettingsCouriersRoute
   '/inquiries': typeof AppInquiriesIndexRoute
   '/orders': typeof AppOrdersIndexRoute
   '/products': typeof AppProductsIndexRoute
@@ -229,11 +245,13 @@ export interface FileRoutesById {
   '/_app/reports': typeof AppReportsRoute
   '/_app/settings': typeof AppSettingsRoute
   '/order/$slug': typeof OrderSlugRoute
+  '/track/$token': typeof TrackTokenRoute
   '/_app/customers/$customerId': typeof AppCustomersCustomerIdRoute
   '/_app/orders/$orderId': typeof AppOrdersOrderIdRouteWithChildren
   '/_app/orders/new': typeof AppOrdersNewRoute
   '/_app/orders/print-batch': typeof AppOrdersPrintBatchRoute
   '/_app/products/$productId': typeof AppProductsProductIdRoute
+  '/_app/settings_/couriers': typeof AppSettingsCouriersRoute
   '/_app/inquiries/': typeof AppInquiriesIndexRoute
   '/_app/orders/': typeof AppOrdersIndexRoute
   '/_app/products/': typeof AppProductsIndexRoute
@@ -257,11 +275,13 @@ export interface FileRouteTypes {
     | '/reports'
     | '/settings'
     | '/order/$slug'
+    | '/track/$token'
     | '/customers/$customerId'
     | '/orders/$orderId'
     | '/orders/new'
     | '/orders/print-batch'
     | '/products/$productId'
+    | '/settings/couriers'
     | '/inquiries/'
     | '/orders/'
     | '/products/'
@@ -283,11 +303,13 @@ export interface FileRouteTypes {
     | '/reports'
     | '/settings'
     | '/order/$slug'
+    | '/track/$token'
     | '/customers/$customerId'
     | '/orders/$orderId'
     | '/orders/new'
     | '/orders/print-batch'
     | '/products/$productId'
+    | '/settings/couriers'
     | '/inquiries'
     | '/orders'
     | '/products'
@@ -310,11 +332,13 @@ export interface FileRouteTypes {
     | '/_app/reports'
     | '/_app/settings'
     | '/order/$slug'
+    | '/track/$token'
     | '/_app/customers/$customerId'
     | '/_app/orders/$orderId'
     | '/_app/orders/new'
     | '/_app/orders/print-batch'
     | '/_app/products/$productId'
+    | '/_app/settings_/couriers'
     | '/_app/inquiries/'
     | '/_app/orders/'
     | '/_app/products/'
@@ -333,57 +357,16 @@ export interface RootRouteChildren {
   SignupRoute: typeof SignupRoute
   TermsRoute: typeof TermsRoute
   OrderSlugRoute: typeof OrderSlugRoute
+  TrackTokenRoute: typeof TrackTokenRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/terms': {
-      id: '/terms'
-      path: '/terms'
-      fullPath: '/terms'
-      preLoaderRoute: typeof TermsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/signup': {
-      id: '/signup'
-      path: '/signup'
-      fullPath: '/signup'
-      preLoaderRoute: typeof SignupRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/reset-password': {
-      id: '/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof ResetPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/privacy': {
-      id: '/privacy'
-      path: '/privacy'
-      fullPath: '/privacy'
-      preLoaderRoute: typeof PrivacyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/guide': {
-      id: '/guide'
-      path: '/guide'
-      fullPath: '/guide'
-      preLoaderRoute: typeof GuideRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/forgot-password': {
-      id: '/forgot-password'
-      path: '/forgot-password'
-      fullPath: '/forgot-password'
-      preLoaderRoute: typeof ForgotPasswordRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app': {
@@ -393,39 +376,60 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/order/$slug': {
-      id: '/order/$slug'
-      path: '/order/$slug'
-      fullPath: '/order/$slug'
-      preLoaderRoute: typeof OrderSlugRouteImport
+    '/guide': {
+      id: '/guide'
+      path: '/guide'
+      fullPath: '/guide'
+      preLoaderRoute: typeof GuideRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_app/settings': {
-      id: '/_app/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof AppSettingsRouteImport
-      parentRoute: typeof AppRoute
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_app/reports': {
-      id: '/_app/reports'
-      path: '/reports'
-      fullPath: '/reports'
-      preLoaderRoute: typeof AppReportsRouteImport
-      parentRoute: typeof AppRoute
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_app/dashboard': {
-      id: '/_app/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof AppDashboardRouteImport
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signup': {
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/admin': {
+      id: '/_app/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AppAdminRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/customers': {
@@ -435,18 +439,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCustomersRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/admin': {
-      id: '/_app/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AppAdminRouteImport
+    '/_app/dashboard': {
+      id: '/_app/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AppDashboardRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/products/': {
-      id: '/_app/products/'
-      path: '/products'
-      fullPath: '/products/'
-      preLoaderRoute: typeof AppProductsIndexRouteImport
+    '/_app/reports': {
+      id: '/_app/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof AppReportsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings': {
+      id: '/_app/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AppSettingsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/order/$slug': {
+      id: '/order/$slug'
+      path: '/order/$slug'
+      fullPath: '/order/$slug'
+      preLoaderRoute: typeof OrderSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/track/$token': {
+      id: '/track/$token'
+      path: '/track/$token'
+      fullPath: '/track/$token'
+      preLoaderRoute: typeof TrackTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/customers/$customerId': {
+      id: '/_app/customers/$customerId'
+      path: '/$customerId'
+      fullPath: '/customers/$customerId'
+      preLoaderRoute: typeof AppCustomersCustomerIdRouteImport
+      parentRoute: typeof AppCustomersRoute
+    }
+    '/_app/inquiries/': {
+      id: '/_app/inquiries/'
+      path: '/inquiries'
+      fullPath: '/inquiries/'
+      preLoaderRoute: typeof AppInquiriesIndexRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/orders/': {
@@ -456,25 +495,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppOrdersIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/inquiries/': {
-      id: '/_app/inquiries/'
-      path: '/inquiries'
-      fullPath: '/inquiries/'
-      preLoaderRoute: typeof AppInquiriesIndexRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/products/$productId': {
-      id: '/_app/products/$productId'
-      path: '/products/$productId'
-      fullPath: '/products/$productId'
-      preLoaderRoute: typeof AppProductsProductIdRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/orders/print-batch': {
-      id: '/_app/orders/print-batch'
-      path: '/orders/print-batch'
-      fullPath: '/orders/print-batch'
-      preLoaderRoute: typeof AppOrdersPrintBatchRouteImport
+    '/_app/orders/$orderId': {
+      id: '/_app/orders/$orderId'
+      path: '/orders/$orderId'
+      fullPath: '/orders/$orderId'
+      preLoaderRoute: typeof AppOrdersOrderIdRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/orders/new': {
@@ -484,32 +509,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppOrdersNewRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/orders/$orderId': {
-      id: '/_app/orders/$orderId'
-      path: '/orders/$orderId'
-      fullPath: '/orders/$orderId'
-      preLoaderRoute: typeof AppOrdersOrderIdRouteImport
+    '/_app/orders/print-batch': {
+      id: '/_app/orders/print-batch'
+      path: '/orders/print-batch'
+      fullPath: '/orders/print-batch'
+      preLoaderRoute: typeof AppOrdersPrintBatchRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/customers/$customerId': {
-      id: '/_app/customers/$customerId'
-      path: '/$customerId'
-      fullPath: '/customers/$customerId'
-      preLoaderRoute: typeof AppCustomersCustomerIdRouteImport
-      parentRoute: typeof AppCustomersRoute
+    '/_app/products/': {
+      id: '/_app/products/'
+      path: '/products'
+      fullPath: '/products/'
+      preLoaderRoute: typeof AppProductsIndexRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/_app/orders/$orderId/waybill': {
-      id: '/_app/orders/$orderId/waybill'
-      path: '/waybill'
-      fullPath: '/orders/$orderId/waybill'
-      preLoaderRoute: typeof AppOrdersOrderIdWaybillRouteImport
-      parentRoute: typeof AppOrdersOrderIdRoute
+    '/_app/products/$productId': {
+      id: '/_app/products/$productId'
+      path: '/products/$productId'
+      fullPath: '/products/$productId'
+      preLoaderRoute: typeof AppProductsProductIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings_/couriers': {
+      id: '/_app/settings_/couriers'
+      path: '/settings/couriers'
+      fullPath: '/settings/couriers'
+      preLoaderRoute: typeof AppSettingsCouriersRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_app/orders/$orderId/invoice': {
       id: '/_app/orders/$orderId/invoice'
       path: '/invoice'
       fullPath: '/orders/$orderId/invoice'
       preLoaderRoute: typeof AppOrdersOrderIdInvoiceRouteImport
+      parentRoute: typeof AppOrdersOrderIdRoute
+    }
+    '/_app/orders/$orderId/waybill': {
+      id: '/_app/orders/$orderId/waybill'
+      path: '/waybill'
+      fullPath: '/orders/$orderId/waybill'
+      preLoaderRoute: typeof AppOrdersOrderIdWaybillRouteImport
       parentRoute: typeof AppOrdersOrderIdRoute
     }
   }
@@ -550,6 +589,7 @@ interface AppRouteChildren {
   AppOrdersNewRoute: typeof AppOrdersNewRoute
   AppOrdersPrintBatchRoute: typeof AppOrdersPrintBatchRoute
   AppProductsProductIdRoute: typeof AppProductsProductIdRoute
+  AppSettingsCouriersRoute: typeof AppSettingsCouriersRoute
   AppInquiriesIndexRoute: typeof AppInquiriesIndexRoute
   AppOrdersIndexRoute: typeof AppOrdersIndexRoute
   AppProductsIndexRoute: typeof AppProductsIndexRoute
@@ -565,6 +605,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppOrdersNewRoute: AppOrdersNewRoute,
   AppOrdersPrintBatchRoute: AppOrdersPrintBatchRoute,
   AppProductsProductIdRoute: AppProductsProductIdRoute,
+  AppSettingsCouriersRoute: AppSettingsCouriersRoute,
   AppInquiriesIndexRoute: AppInquiriesIndexRoute,
   AppOrdersIndexRoute: AppOrdersIndexRoute,
   AppProductsIndexRoute: AppProductsIndexRoute,
@@ -583,6 +624,7 @@ const rootRouteChildren: RootRouteChildren = {
   SignupRoute: SignupRoute,
   TermsRoute: TermsRoute,
   OrderSlugRoute: OrderSlugRoute,
+  TrackTokenRoute: TrackTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

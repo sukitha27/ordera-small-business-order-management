@@ -1,0 +1,13 @@
+{
+  "name": "ordera-courier-tests",
+  "private": true,
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node permissions.mjs && node flows.cjs",
+    "review": "node browser.cjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
+    "playwright": "1.62.1"
+  }
+}

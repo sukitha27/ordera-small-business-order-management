@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ChevronRight, Truck } from "lucide-react";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -126,6 +127,22 @@ function SettingsPage() {
   return (
     <div className="container mx-auto p-6 lg:p-10 max-w-3xl">
       <PageHeader title={t("settings")} />
+
+      {business && (
+        <Link
+          to="/settings/couriers"
+          className="group mb-6 flex items-center gap-4 rounded-xl border bg-card p-5 transition-colors hover:border-emerald-600/50 focus-visible:outline-2 focus-visible:outline-emerald-600"
+        >
+          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-800 dark:bg-emerald-400/10 dark:text-emerald-300">
+            <Truck className="size-5" aria-hidden="true" />
+          </span>
+          <div className="flex-1">
+            <h2 className="font-semibold">{t("courierIntegrations")}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">{t("courierHint")}</p>
+          </div>
+          <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-muted-foreground motion-safe:transition-transform motion-safe:group-hover:translate-x-1" />
+        </Link>
+      )}
 
       {/* Language */}
       <div className="rounded-xl border border-border bg-card p-6 mb-6">
