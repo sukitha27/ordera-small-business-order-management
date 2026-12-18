@@ -1,3 +1,4 @@
+import { useCourierAccess } from "@/components/couriers/useCourierAccess";
 import { CourierLab } from "@/components/couriers/CourierLab";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowUpRight, Check, ChevronRight, Truck } from "lucide-react";
@@ -54,6 +55,61 @@ function CourierPage() {
 }
 
 function CourierHub({ businessId }: { businessId: string }) {
+  const { lang } = useAuth();
+  const copy = courierCopy[lang];
+  const access = useCourierAccess(businessId);
+  if (access.isPending)
+    return (
+      <p role="status" className="text-sm text-muted-foreground">
+        {copy.loading}
+      </p>
+    );
+  if (access.isError)
+    return (
+      <div
+        role="alert"
+        className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-5 text-sm"
+      >
+        {copy.loadError}
+        <Button variant="outline" disabled={access.isFetching} onClick={() => access.refetch()}>
+          {copy.retry}
+        </Button>
+      </div>
+    );
+  if (!access.data.hub_enabled)
+    return (
+      <div className="rounded-xl border bg-card p-6">
+        <h2 className="font-semibold">
+          {lang === "si" ? "කුරියර් ඒකාබද්ධ කිරීම දැනට අක්‍රියයි" : "Courier integrations are unavailable"}
+        </h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {lang === "si"
+            ? "ඔබට සුපුරුදු පරිදි ඇණවුම් සහ වේබිල් අංක ඇතුළත් කළ හැකිය."
+            : "You can continue to manage orders and enter waybill numbers manually."}
+        </p>
+        <Button variant="outline" className="mt-4" asChild>
+          <Link to="/settings">{lang === "si" ? "සැකසුම් වෙත" : "Back to settings"}</Link>
+        </Button>
+      </div>
+    );
+  return (
+    <AvailableCourierHub
+      businessId={businessId}
+      setupEnabled={access.data.setup_enabled}
+      testEnabled={access.data.test_enabled}
+    />
+  );
+}
+
+function AvailableCourierHub({
+  businessId,
+  setupEnabled,
+  testEnabled,
+}: {
+  businessId: string;
+  setupEnabled: boolean;
+  testEnabled: boolean;
+}) {
   const { lang } = useAuth();
   const copy = courierCopy[lang];
   const preference = useDefaultCourier(businessId);
@@ -125,7 +181,7 @@ function CourierHub({ businessId }: { businessId: string }) {
         </div>
       </section>
 
-      <CourierLab />
+      {testEnabled && <CourierLab />}
 
       <section className="mt-8">
         <h2 className="text-lg font-semibold">{copy.partners}</h2>
@@ -148,7 +204,7 @@ function CourierHub({ businessId }: { businessId: string }) {
                   </span>
                 )}
               </div>
-              {"setup" in partner ? (
+              {"setup" in partner && setupEnabled ? (
                 <CourierSetup businessId={businessId} setup={partner.setup} />
               ) : (
                 <span className="col-start-2 row-start-2 self-start text-xs leading-relaxed text-muted-foreground">
@@ -161,7 +217,7 @@ function CourierHub({ businessId }: { businessId: string }) {
                 aria-label={partner.name + " " + copy.viewOrders}
                 className={cn(
                   "col-start-3 inline-flex min-h-9 items-center justify-end gap-1 text-right text-xs font-medium text-emerald-800 underline-offset-4 hover:underline sm:col-start-4 sm:row-span-2 sm:row-start-1 sm:text-sm dark:text-emerald-300",
-                  "setup" in partner ? "row-start-2" : "row-span-2 row-start-1",
+                  "setup" in partner && setupEnabled ? "row-start-2" : "row-span-2 row-start-1",
                 )}
               >
                 {copy.viewOrders}

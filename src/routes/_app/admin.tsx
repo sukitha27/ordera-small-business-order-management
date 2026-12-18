@@ -1,4 +1,6 @@
+import { CourierAdmin } from "@/components/couriers/CourierAdmin";
 import { MerchantConnectAdmin } from "@/components/app/MerchantConnectAdmin";
+import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -21,6 +23,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   Globe,
+  Truck,
   RefreshCw,
   ChevronDown,
   ChevronUp,
@@ -63,7 +66,7 @@ interface BusinessUsageRow {
   last_order_at: string | null;
 }
 
-type Tab = "connect" | "overview" | "tenants" | "subscriptions" | "system";
+type Tab = "couriers" | "connect" | "overview" | "tenants" | "subscriptions" | "system";
 
 const PLAN_COLORS: Record<string, string> = {
   free: "bg-muted text-muted-foreground",
@@ -84,6 +87,7 @@ const PLAN_LIMITS: Record<string, number> = {
 function AdminPage() {
   const { isAdmin, loading } = useAuth();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const [tab, setTab] = useState<Tab>("overview");
   const [rows, setRows] = useState<BusinessUsageRow[]>([]);
@@ -812,6 +816,7 @@ function AdminPage() {
     { id: "tenants", label: "Tenants", icon: Users },
     { id: "subscriptions", label: "Subscriptions", icon: CreditCard },
     { id: "system", label: "System", icon: Activity },
+    { id: "couriers", label: "Couriers", icon: Truck },
     { id: "connect", label: "Merchant Connect", icon: MessageCircle },
   ];
 
@@ -821,7 +826,7 @@ function AdminPage() {
         title="Platform Admin"
         description="Oversight across all Ordera businesses"
         action={
-          <Button variant="outline" size="sm" onClick={load} disabled={busy} className="gap-2">
+          <Button variant="outline" size="sm" onClick={() => { load(); queryClient.invalidateQueries({ queryKey: ["courier-admin-controls"] }); }} disabled={busy} className="gap-2">
             <RefreshCw className={`h-3.5 w-3.5 ${busy ? "animate-spin" : ""}`} />
             Refresh
           </Button>
@@ -850,6 +855,7 @@ function AdminPage() {
       {tab === "tenants" && <TenantsTab />}
       {tab === "subscriptions" && <SubscriptionsTab />}
       {tab === "system" && <SystemTab />}
+      {tab === "couriers" && <CourierAdmin merchants={rows.filter(r => !adminIds.has(r.user_id))} />}
       {tab === "connect" && <MerchantConnectAdmin merchants={rows.filter(r => !r.is_suspended && !r.deletion_scheduled_at && !adminIds.has(r.user_id))} />}
     </div>
   );

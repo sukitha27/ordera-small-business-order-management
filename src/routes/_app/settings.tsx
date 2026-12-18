@@ -13,6 +13,7 @@ import { DeleteAccountSection } from "@/components/app/DeleteAccountSection";
 import { PublicFormSettings } from "@/components/app/PublicFormSettings";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { useCourierAccess } from "@/components/couriers/useCourierAccess";
 
 export const Route = createFileRoute("/_app/settings")({
   component: SettingsPage,
@@ -32,6 +33,7 @@ const THEME_COLORS = [
 
 function SettingsPage() {
   const { t, business, refreshBusiness, lang, setLang, updatePassword } = useAuth();
+  const courierAccess = useCourierAccess(business?.id);
   const [form, setForm] = useState({
     business_name: "",
     owner_name: "",
@@ -128,7 +130,7 @@ function SettingsPage() {
     <div className="container mx-auto p-6 lg:p-10 max-w-3xl">
       <PageHeader title={t("settings")} />
 
-      {business && (
+      {business && (courierAccess.isError || (courierAccess.isSuccess && courierAccess.data.hub_enabled)) && (
         <Link
           to="/settings/couriers"
           className="group mb-6 flex items-center gap-4 rounded-xl border bg-card p-5 transition-colors hover:border-emerald-600/50 focus-visible:outline-2 focus-visible:outline-emerald-600"

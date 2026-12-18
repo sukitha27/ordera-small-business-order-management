@@ -14,6 +14,24 @@ export type Database = {
   }
   public: {
     Tables: {
+      courier_platform_controls: {
+        Row: { id: boolean; enabled: boolean; all_merchants: boolean; koombiyo_setup: boolean; koombiyo_test: boolean; updated_at: string }
+        Insert: { id?: boolean; enabled?: boolean; all_merchants?: boolean; koombiyo_setup?: boolean; koombiyo_test?: boolean; updated_at?: string }
+        Update: { enabled?: boolean; all_merchants?: boolean; koombiyo_setup?: boolean; koombiyo_test?: boolean }
+        Relationships: []
+      }
+      courier_merchant_controls: {
+        Row: { business_id: string; access: string; allow_setup: boolean; allow_test: boolean; updated_at: string }
+        Insert: { business_id: string; access?: string; allow_setup?: boolean; allow_test?: boolean }
+        Update: { access?: string; allow_setup?: boolean; allow_test?: boolean }
+        Relationships: [{
+          foreignKeyName: "courier_merchant_controls_business_id_fkey"
+          columns: ["business_id"]
+          isOneToOne: true
+          referencedRelation: "businesses"
+          referencedColumns: ["id"]
+        }]
+      }
       courier_preferences: {
         Row: { business_id: string; default_courier: string | null }
         Insert: { business_id: string; default_courier?: string | null }
@@ -582,6 +600,7 @@ export type Database = {
       }
     }
     Functions: {
+      courier_access_for: { Args: { p_business_id: string }; Returns: { hub_enabled: boolean; setup_enabled: boolean; test_enabled: boolean }[] }
       track_order: { Args: { p_token: string }; Returns: Json }
       adjust_product_stock: {
         Args: { _delta: number; _product_id: string }

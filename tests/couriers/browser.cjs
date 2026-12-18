@@ -8,6 +8,19 @@ const api = "http://127.0.0.1:3339";
 const now = Date.now();
 const state = {
   lang: "en",
+  admin: false,
+  accessFails: false,
+  adminFail: false,
+  platform: {
+    id: true,
+    enabled: true,
+    all_merchants: true,
+    koombiyo_setup: true,
+    koombiyo_test: true,
+    updated_at: new Date(now).toISOString(),
+  },
+  controls: {},
+  controlWrites: [],
   pref: null,
   stage: null,
   getFails: false,
@@ -82,7 +95,15 @@ async function mock(route) {
   const bad = () => send({ message: "test error", code: "42501" }, 403);
   if (
     !["GET", "HEAD"].includes(method) &&
-    !["courier_setups", "courier_preferences", "businesses", "can_create_order"].includes(table)
+    ![
+      "courier_setups",
+      "courier_preferences",
+      "businesses",
+      "can_create_order",
+      "courier_access_for",
+      "courier_platform_controls",
+      "courier_merchant_controls",
+    ].includes(table)
   ) {
     state.errors.push("Unexpected write to " + table);
     return bad();
@@ -99,7 +120,78 @@ async function mock(route) {
       logo_url: null,
     });
   }
-  if (table === "user_roles") return send([]);
+  if (table === "user_roles")
+    return state.admin ? obj({ user_id: state.user, role: "admin" }) : send([]);
+  if (table === "courier_access_for") {
+    assert.equal(body.p_business_id, state.biz);
+    if (state.accessFails) return bad();
+    const c = state.controls[body.p_business_id];
+    const hub =
+      state.platform.enabled &&
+      (c?.access === "allow" ||
+        ((c?.access ?? "inherit") === "inherit" && state.platform.all_merchants));
+    return send([
+      {
+        hub_enabled: hub,
+        setup_enabled: hub && state.platform.koombiyo_setup && (c?.allow_setup ?? true),
+        test_enabled: hub && state.platform.koombiyo_test && (c?.allow_test ?? true),
+      },
+    ]);
+  }
+  if (table === "admin_business_usage") {
+    if (!state.admin) return bad();
+    return send(
+      [
+        ["biz1", "user1", "Cinnamon Studio"],
+        ["biz2", "user2", "Pepper House"],
+        ["biz3", "user3", "Paused Shop"],
+      ].map(([id, user_id, business_name]) => ({
+        id,
+        user_id,
+        business_name,
+        owner_name: "Test Merchant",
+        plan: "starter",
+        orders_total: 0,
+        revenue_total: 0,
+        orders_this_month: 0,
+        is_suspended: id === "biz3",
+        deletion_scheduled_at: null,
+        created_at: new Date(now).toISOString(),
+      })),
+    );
+  }
+  if (table === "courier_platform_controls") {
+    if (method === "PATCH") {
+      if (!state.admin || state.adminFail) return bad();
+      assert.equal(url.searchParams.get("updated_at"), "eq." + state.platform.updated_at);
+      state.platform = {
+        ...state.platform,
+        ...body,
+        updated_at: new Date(Date.now()).toISOString(),
+      };
+      state.controlWrites.push(body);
+      return obj({ id: true });
+    }
+    return obj(state.platform);
+  }
+  if (table === "courier_merchant_controls") {
+    if (method !== "GET") {
+      if (!state.admin || state.adminFail) return bad();
+      const id =
+        method === "POST" ? body.business_id : url.searchParams.get("business_id").slice(3);
+      if (method === "PATCH")
+        assert.equal(url.searchParams.get("updated_at"), "eq." + state.controls[id].updated_at);
+      state.controls[id] = {
+        ...state.controls[id],
+        ...body,
+        business_id: id,
+        updated_at: new Date(Date.now()).toISOString(),
+      };
+      state.controlWrites.push(body);
+      return obj({ business_id: id });
+    }
+    return send(Object.values(state.controls));
+  }
   if (table === "merchant_connect_settings") return obj({ enabled: true });
   if (table === "user") return send(session(state.user).user);
   if (table === "can_create_order")

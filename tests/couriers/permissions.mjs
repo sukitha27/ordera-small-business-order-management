@@ -32,6 +32,13 @@ insert into public.businesses (id,user_id) values ('${id(1)}','${id(5)}'),('${id
 update public.businesses set is_suspended=true where id='${id(3)}';
 update public.businesses set deletion_scheduled_at=now() where id='${id(4)}';`);
 await db.exec(sql);
+await db.exec(`
+create type public.app_role as enum ('admin', 'user');
+create table public.user_roles (user_id uuid, role public.app_role);
+insert into public.user_roles values ('${id(9)}','admin');
+create function public.has_role(_user_id uuid, _role public.app_role) returns boolean
+language sql stable security definer set search_path = '' as $$ select exists (select 1 from public.user_roles where user_id = _user_id and role = _role) $$;
+`);
 const pref = (b, choice) =>
   `insert into courier_preferences values ('${id(b)}',${choice === null ? "null" : "'" + choice + "'"}) on conflict (business_id) do update set business_id=excluded.business_id,default_courier=excluded.default_courier returning default_courier`;
 const stage = (b, key, provider = "koombiyo") =>
@@ -75,6 +82,95 @@ for (const i of [3, 4]) {
   await fails(stage(i, "key_saved"), "42501");
 }
 console.log("Suspension and deletion restrictions pass");
+await db.exec("reset role");
+await db.exec(
+  readFileSync(
+    new URL(
+      "../../supabase/migrations/20261218225344_courier_platform_controls.sql",
+      import.meta.url,
+    ),
+    "utf8",
+  ),
+);
+const access = (b) => "select * from courier_access_for('" + id(b) + "')";
+const effective = (hub_enabled, setup_enabled, test_enabled) => [
+  { hub_enabled, setup_enabled, test_enabled },
+];
+await db.exec("set role anon");
+await fails("select * from courier_platform_controls", "42501");
+await fails("select * from courier_merchant_controls", "42501");
+await fails(access(1), "42501");
+await auth(5);
+await check(access(1), effective(true, true, true));
+await check(access(2), []);
+await check("update courier_platform_controls set enabled=false returning id", []);
+await fails(
+  "insert into courier_merchant_controls (business_id,access) values ('" + id(1) + "','allow')",
+  "42501",
+);
+await auth(9);
+await check("update courier_platform_controls set all_merchants=false returning all_merchants", [
+  { all_merchants: false },
+]);
+await check(
+  "insert into courier_merchant_controls (business_id,access) values ('" +
+    id(1) +
+    "','allow') returning access",
+  [{ access: "allow" }],
+);
+await check(access(1), effective(true, true, true));
+await check(access(2), effective(false, false, false));
+await auth(6);
+await check(access(2), effective(false, false, false));
+await check("select * from courier_merchant_controls", []);
+await check(access(1), []);
+await fails(pref(2, "Pronto"), "42501");
+await fails(stage(2, "approved"), "42501");
+await check("select default_courier from courier_preferences", [{ default_courier: "Domex" }]);
+await check("select * from courier_setups", []);
+await auth(5);
+await check("select access from courier_merchant_controls", [{ access: "allow" }]);
+await check("update courier_merchant_controls set allow_test=false returning access", []);
+await check(access(1), effective(true, true, true));
+await check(pref(1, "Pronto"), [{ default_courier: "Pronto" }]);
+await auth(9);
+await run(
+  "update courier_merchant_controls set allow_test=false where business_id='" + id(1) + "'",
+);
+await check(access(1), effective(true, true, false));
+await run("update courier_platform_controls set koombiyo_setup=false");
+await check(access(1), effective(true, false, false));
+await auth(5);
+await fails(stage(1, "approved"), "42501");
+await check("select * from courier_setups", []);
+await check(pref(1, "Pronto"), [{ default_courier: "Pronto" }]);
+await auth(9);
+await run(
+  "update courier_platform_controls set enabled=false,koombiyo_setup=true,koombiyo_test=true",
+);
+await check(access(1), effective(false, false, false));
+await auth(5);
+await fails(pref(1, "Domex"), "42501");
+await auth(9);
+await run("update courier_platform_controls set enabled=true,all_merchants=true");
+await run(
+  "update courier_merchant_controls set access='block',allow_test=true where business_id='" +
+    id(1) +
+    "'",
+);
+await check(access(1), effective(false, false, false));
+await check(access(2), effective(true, true, true));
+await run(
+  "update courier_merchant_controls set access='inherit' where business_id='" + id(1) + "'",
+);
+await check(access(1), effective(true, true, true));
+for (const i of [3, 4]) await check(access(i), []);
+await auth(5);
+await check("select stage from courier_setups", [{ stage: "not_started" }]);
+await check("select default_courier from courier_preferences", [{ default_courier: "Pronto" }]);
+console.log(
+  "PASS admin-only global and tenant writes, selected rollout, master precedence, per-feature gates, preservation and tenant isolation",
+);
 await db.exec("reset role; delete from businesses where id='" + id(1) + "'");
 await check("select default_courier from courier_preferences", [{ default_courier: "Domex" }]);
 await check("select stage from courier_setups", [{ stage: "approved" }]);
